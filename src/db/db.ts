@@ -67,10 +67,18 @@ export interface Whiteboard {
   updatedAt: number
 }
 
+export interface Todo {
+  id: string
+  text: string
+  done: boolean
+  createdAt: number
+}
+
 class AppDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   events!: EntityTable<CalendarEvent, 'id'>
   whiteboards!: EntityTable<Whiteboard, 'id'>
+  todos!: EntityTable<Todo, 'id'>
 
   constructor() {
     super('my-productivity')
@@ -85,6 +93,9 @@ class AppDatabase extends Dexie {
     })
     this.version(4).stores({
       whiteboards: 'id, updatedAt',
+    })
+    this.version(5).stores({
+      todos: 'id, createdAt',
     })
   }
 }

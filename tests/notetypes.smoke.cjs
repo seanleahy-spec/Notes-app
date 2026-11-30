@@ -19,7 +19,7 @@ const snap = async (page, name) => {
 }
 
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await require('./helpers.cjs').launchBrowser()
   const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark' })
   const page = await ctx.newPage()
   await page.clock.setFixedTime(new Date('2026-11-27T10:00:00'))

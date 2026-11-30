@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useDialogs } from '../../components/dialogs'
 import { ChevronLeftIcon } from '../../components/Icons'
 import { NavBar } from '../../components/NavBar'
+import { Switch } from '../../components/Switch'
+import { setShowTodayOnOpen, showTodayOnOpen } from '../today/prefs'
 import { exportBackup, importBackup } from '../../db/backup'
 import { isStoragePersistent, requestPersistentStorage } from '../../db/persistence'
 
@@ -12,6 +14,7 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [persistent, setPersistent] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
+  const [todayOnOpen, setTodayOnOpen] = useState(showTodayOnOpen)
 
   useEffect(() => {
     void isStoragePersistent().then(setPersistent)
@@ -61,6 +64,26 @@ export default function SettingsPage() {
         title="Settings"
       />
       <div className="page-scroll">
+        <section className="list-section">
+          <h2 className="list-section-header">Today</h2>
+          <ul className="grouped-list">
+            <li className="list-value-row">
+              <span>Show Today when opening</span>
+              <Switch
+                label="Show Today when opening"
+                checked={todayOnOpen}
+                onChange={(on) => {
+                  setTodayOnOpen(on)
+                  setShowTodayOnOpen(on)
+                }}
+              />
+            </li>
+          </ul>
+          <p className="list-section-footer">
+            Shows today’s calendar and your to-do list when you open the app, and again after 30 minutes away.
+          </p>
+        </section>
+
         <section className="list-section">
           <h2 className="list-section-header">Backup</h2>
           <ul className="grouped-list">

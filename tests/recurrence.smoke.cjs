@@ -9,7 +9,7 @@ const snap = async (page, name) => shots && page.screenshot({ path: `${shots}/${
 const NOW = new Date('2026-11-26T10:30:00') // Thursday
 
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await require('./helpers.cjs').launchBrowser()
   const ctx = await browser.newContext({ ...devices['iPhone 15'] })
   const page = await ctx.newPage()
   await page.clock.setFixedTime(NOW)

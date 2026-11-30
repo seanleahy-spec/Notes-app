@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent, type ReactElement } from 'react'
-import { CalendarIcon, NotesIcon, WhiteboardIcon } from '../components/Icons'
+import { CalendarIcon, NotesIcon, TodayIcon, WhiteboardIcon } from '../components/Icons'
 
 /**
  * THE TAB REGISTRY.
@@ -23,6 +23,14 @@ export interface TabDefinition {
 }
 
 export const tabs: TabDefinition[] = [
+  {
+    id: 'today',
+    label: 'Today',
+    path: '/today',
+    icon: TodayIcon,
+    accent: 'var(--accent-default)',
+    component: lazy(() => import('../features/today/TodayTab')),
+  },
   {
     id: 'calendar',
     label: 'Calendar',
@@ -60,7 +68,7 @@ export function startTab(): TabDefinition {
   } catch {
     /* storage unavailable */
   }
-  return tabs[0]
+  return tabs.find((t) => t.id === 'calendar') ?? tabs[0]
 }
 
 export function rememberTab(tab: TabDefinition) {

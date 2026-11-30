@@ -374,3 +374,15 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
+
+.settings-page.theme-minimal .list-value-row {
+  align-items: center;
+}
+
+.theme-minimal .switch input:checked + span {
+  background: var(--text);
+}
+
+.theme-minimal .switch input:checked + span::after {
+  background: var(--bg);
+}

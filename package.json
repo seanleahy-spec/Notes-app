@@ -12,6 +12,7 @@
     "test:calendar": "node tests/calendar.smoke.cjs && node tests/recurrence.smoke.cjs",
     "test:whiteboards": "node tests/whiteboards.smoke.cjs",
     "test:notetypes": "node tests/notetypes.smoke.cjs",
+    "test:today": "node tests/today.smoke.cjs",
     "icons": "node scripts/make-icons.cjs"
   },
   "dependencies": {

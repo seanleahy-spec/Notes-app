@@ -2,6 +2,8 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { DialogProvider } from '../components/dialogs'
 import SettingsPage from '../features/settings/SettingsPage'
+import { AWAY_MS, showTodayOnOpen } from '../features/today/prefs'
+import { TodayOverlay } from '../features/today/TodayOverlay'
 import { ShellContext } from './shell'
 import { TabBar } from './TabBar'
 import { rememberTab, startTab, tabForPath, tabs } from './tabs'
@@ -17,6 +19,19 @@ function Shell() {
     return () => setHideRequests((n) => n - 1)
   }, [])
   const shellApi = useMemo(() => ({ hideTabBar }), [hideTabBar])
+
+  // Today summary: on a fresh launch, and when coming back after a while away.
+  const onTodayTab = location.pathname.startsWith('/today')
+  const [showToday, setShowToday] = useState(() => showTodayOnOpen() && !location.pathname.startsWith('/today'))
+  useEffect(() => {
+    let hiddenAt: number | null = null
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now()
+      else if (hiddenAt !== null && Date.now() - hiddenAt >= AWAY_MS && showTodayOnOpen()) setShowToday(true)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
 
   const activeTab = tabForPath(location.pathname)
   useEffect(() => {
@@ -44,6 +59,7 @@ function Shell() {
         </main>
         {showTabBar && <TabBar />}
       </div>
+      {showToday && !onTodayTab && <TodayOverlay onClose={() => setShowToday(false)} />}
     </ShellContext.Provider>
   )
 }

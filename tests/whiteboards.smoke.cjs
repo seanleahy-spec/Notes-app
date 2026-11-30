@@ -8,7 +8,7 @@ const shots = process.argv[2]
 const snap = async (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` })
 
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await require('./helpers.cjs').launchBrowser()
   const ctx = await browser.newContext({ ...devices['iPhone 15'], colorScheme: 'dark' })
   const page = await ctx.newPage()
   const errors = []

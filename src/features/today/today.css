@@ -1,0 +1,244 @@
+/* Today: dashboard shown on open and as a tab. Colours/typeface from .theme-minimal. */
+
+.today {
+  padding: calc(var(--safe-top) + 28px) 4px 24px;
+}
+
+.today-page .page-scroll {
+  padding: 0 20px 32px;
+}
+
+.today-head {
+  margin-bottom: 30px;
+}
+
+.today-weekday {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.today-date {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.today-section {
+  margin-bottom: 34px;
+}
+
+.today-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 0.5px solid var(--separator);
+  padding-bottom: 8px;
+}
+
+.today-section-head h2 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.today-link {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 4px 0 4px 10px;
+}
+
+.today-empty {
+  margin: 16px 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.today-events,
+.today-todos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.today-events li,
+.today-todos li {
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.today-event {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.today-event-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--event-color, var(--ev-red));
+  flex-shrink: 0;
+}
+
+.today-event-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-event-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.today-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.today-add input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 16px;
+  padding: 14px 0;
+  color: var(--text);
+}
+
+.today-add input::placeholder {
+  color: var(--text-3);
+}
+
+.today-add .today-link {
+  color: var(--text);
+}
+
+.today-todos li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+}
+
+.today-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--text);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.today-check::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+.today-check.on {
+  background: var(--text);
+}
+
+.today-todo-text {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-size: 16px;
+  padding: 12px 0;
+  color: var(--text);
+}
+
+.today-todos li.done .today-todo-text {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.5px;
+}
+
+.today-x {
+  display: flex;
+  padding: 6px;
+  color: var(--text-3);
+}
+
+/* ---------- Launch pop-up ---------- */
+.today-overlay {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--app-height);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  animation: today-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.today-overlay-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.today-overlay-foot {
+  flex-shrink: 0;
+  padding: 12px 20px calc(14px + var(--safe-bottom));
+  border-top: 0.5px solid var(--separator);
+}
+
+.today-continue {
+  width: 100%;
+  height: 50px;
+  border: 0.5px solid var(--text);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+@keyframes today-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (min-width: 768px) {
+  .today {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .today-overlay-foot {
+    display: flex;
+    justify-content: center;
+  }
+  .today-continue {
+    max-width: 640px;
+  }
+}

@@ -13,7 +13,7 @@ const newNote = async (page) => {
 }
 
 ;(async () => {
-  const browser = await chromium.launch()
+  const browser = await require('./helpers.cjs').launchBrowser()
 
   // ---------- iPhone ----------
   const ctx = await browser.newContext({ ...devices['iPhone 15'] })
@@ -22,7 +22,7 @@ const newNote = async (page) => {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(URL + '#/notes')
   await page.getByRole('heading', { name: 'Notes' }).waitFor()
-  assert.equal(await page.locator('.tab-bar-item').evaluateAll((els) => els.map((e) => e.textContent).join(',')), 'Calendar,Whiteboards,Notes')
+  assert.equal(await page.locator('.tab-bar-item').evaluateAll((els) => els.map((e) => e.textContent).join(',')), 'Today,Calendar,Whiteboards,Notes')
   await page.getByText('No Notes').waitFor()
   await snap(page, '01-iphone-empty')
 
