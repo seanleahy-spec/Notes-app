@@ -47,7 +47,7 @@ function DayPicker({ value, onChange }: { value: number[]; onChange: (v: number[
 }
 
 /** Repeating reminders: shown on their days, ticked off per day, with a streak. */
-export function RemindersSection({ todayKey }: { todayKey: string }) {
+export function RemindersSection({ todayKey, readOnly = false }: { todayKey: string; readOnly?: boolean }) {
   const reminders = useReminders()
   const [adding, setAdding] = useState(false)
   const [text, setText] = useState('')
@@ -87,7 +87,13 @@ export function RemindersSection({ todayKey }: { todayKey: string }) {
           ) : (
             <span className="rem-dash" aria-hidden="true" />
           )}
-          <button type="button" className="rem-text" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.id)}>
+          <button
+            type="button"
+            className="rem-text"
+            aria-expanded={isOpen}
+            disabled={readOnly}
+            onClick={() => setOpen(isOpen ? null : r.id)}
+          >
             <span className="rem-title">{r.text}</span>
             <span className="rem-sub">
               {scheduleLabel(r.weekdays)}
@@ -122,9 +128,11 @@ export function RemindersSection({ todayKey }: { todayKey: string }) {
     <section className="today-section" aria-label="Reminders">
       <div className="today-section-head">
         <h2>Reminders{due.length ? ` (${left} left)` : ''}</h2>
-        <button type="button" className="today-link" onClick={() => setAdding((a) => !a)}>
-          {adding ? 'Cancel' : '+ Add'}
-        </button>
+        {!readOnly && (
+          <button type="button" className="today-link" onClick={() => setAdding((a) => !a)}>
+            {adding ? 'Cancel' : '+ Add'}
+          </button>
+        )}
       </div>
 
       {adding && (
@@ -149,12 +157,12 @@ export function RemindersSection({ todayKey }: { todayKey: string }) {
       )}
 
       {reminders && reminders.length === 0 && !adding && (
-        <p className="today-empty">No reminders. Add things you do regularly.</p>
+        <p className="today-empty">{readOnly ? 'No reminders' : 'No reminders. Add things you do regularly.'}</p>
       )}
       {reminders && reminders.length > 0 && due.length === 0 && <p className="today-empty">No reminders today</p>}
       <ul className="rem-list">{due.map((r) => row(r, true))}</ul>
 
-      {others.length > 0 && (
+      {others.length > 0 && !readOnly && (
         <>
           <button type="button" className="rem-others" aria-expanded={showOthers} onClick={() => setShowOthers((v) => !v)}>
             Not today ({others.length})

@@ -1,13 +1,13 @@
 import { format } from 'date-fns'
 import { enAU } from 'date-fns/locale'
-import { useDialogs } from '../../../components/dialogs'
-import { XCircleFillIcon } from '../../../components/Icons'
-import { newId } from '../../../db/db'
-import { scoreTotals } from './registry'
-import type { BodyProps, ScoreData, ScorePlayer } from './types'
+import { useDialogs } from '../../../../components/dialogs'
+import { XCircleFillIcon } from '../../../../components/Icons'
+import { newId } from '../../../../db/db'
+import { scoreTotals } from '../registry'
+import type { BodyProps, ScoreData, ScorePlayer } from '../types'
 
-/** Game scoreboard: players across, rounds down, running totals and a leader. */
-export function ScoreBody({ data, onChange }: BodyProps<ScoreData>) {
+/** General scoreboard: players across, rounds down, running totals and a leader. */
+export function GeneralScore({ data, onChange }: BodyProps<ScoreData>) {
   const { prompt, choose, confirm } = useDialogs()
   const totals = scoreTotals(data)
   const played = data.rounds.some((r) => Object.values(r).some((v) => v !== ''))

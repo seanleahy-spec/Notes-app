@@ -1,4 +1,5 @@
-// End-to-end test for the Today dashboard (launch pop-up + tab + to-dos).
+// End-to-end test for the Today dashboard: read-only launch pop-up, Today tab,
+// to-dos and reminders.
 // Usage: npm run build && npx vite preview --port 4173 &  node tests/today.smoke.cjs [screenshotDir]
 const assert = require('assert')
 const { devices } = require('playwright')
@@ -25,21 +26,39 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   const overlay = page.getByRole('dialog', { name: 'Today' })
+  const tab = page.locator('.today-page')
 
-  // First launch: pop-up shows, nothing on yet
+  /** To-do texts in order (inputs on the tab, plain text in the pop-up). */
+  const todoTexts = async (scope, expected) => {
+    const read = () => scope.locator('.today-todo-text').evaluateAll((els) => els.map((e) => e.value ?? e.textContent))
+    if (expected) {
+      for (let i = 0; i < 30; i++) {
+        if (JSON.stringify(await read()) === JSON.stringify(expected)) break
+        await page.waitForTimeout(100)
+      }
+    }
+    return read()
+  }
+
+  // ---------- First launch: clean, read-only pop-up ----------
   await page.goto(URL + '#/calendar')
   await overlay.waitFor()
   assert.equal(await overlay.locator('.today-weekday').textContent(), 'Monday')
   assert.equal(await overlay.locator('.today-date').textContent(), '30 November')
   await overlay.getByText('Nothing on today').waitFor()
-  await overlay.getByText('Nothing to do. Add something above.').waitFor()
+  await overlay.getByText('Nothing to do', { exact: true }).waitFor()
+  await overlay.getByText('No reminders', { exact: true }).waitFor()
+  assert.equal(await overlay.getByLabel('Add a to-do').count(), 0, 'no add box in the pop-up')
+  assert.equal(await overlay.getByRole('button', { name: '+ Add' }).count(), 0, 'no add reminder in the pop-up')
 
   // Seed calendar events (one-off, all-day, weekly repeating, and tomorrow)
   await page.evaluate((events) => new Promise((res) => {
     const r = indexedDB.open('my-productivity')
     r.onsuccess = () => {
-      const tx = r.result.transaction('events', 'readwrite')
+      const tx = r.result.transaction(['events', 'reminders'], 'readwrite')
       events.forEach((e) => tx.objectStore('events').put(e))
+      // A reminder already ticked the last 3 days (for the streak)
+      tx.objectStore('reminders').put({ id: 'seed', text: 'Read 10 pages', weekdays: [0, 1, 2, 3, 4, 5, 6], doneDates: ['2026-11-27', '2026-11-28', '2026-11-29'], createdAt: 1 })
       tx.oncomplete = () => { r.result.close(); res() }
     }
   }), [
@@ -48,41 +67,29 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
     ev('3', 'Mum’s birthday', '2026-11-30', '00:00', '01:00', 'yellow', { allDay: true }),
     ev('4', 'Dentist', '2026-12-01', '09:00', '10:00', 'red'),
   ])
+  await overlay.getByRole('button', { name: 'Continue' }).click()
+  await overlay.waitFor({ state: 'detached' })
 
-  // To-dos
+  // ---------- Today tab: add and manage things ----------
+  await page.goto(URL + '#/today')
+  await page.reload()
+  await tab.waitFor()
+  assert.equal(await overlay.count(), 0, 'no pop-up on the Today tab itself')
+  assert.equal(await page.locator('.tab-bar-item.active').textContent(), 'Today')
   for (const t of ['Buy milk', 'Call dentist', 'Email Sam', 'Book flights']) {
-    await overlay.getByLabel('Add a to-do').fill(t)
+    await tab.getByLabel('Add a to-do').fill(t)
     await page.keyboard.press('Enter')
   }
-  const todoTexts = async (expected) => {
-    // Wait (briefly) for the list to settle on the expected order, then return what's there.
-    if (expected) {
-      await page
-        .waitForFunction((exp) => JSON.stringify([...document.querySelectorAll('.today-todo-text')].map((e) => e.value)) === JSON.stringify(exp), expected, { timeout: 3000 })
-        .catch(() => {})
-    }
-    return page.locator('.today-todo-text').evaluateAll((els) => els.map((e) => e.value))
-  }
-  assert.deepEqual(await todoTexts(['Buy milk', 'Call dentist', 'Email Sam', 'Book flights']), ['Buy milk', 'Call dentist', 'Email Sam', 'Book flights'])
-  await overlay.getByRole('checkbox', { name: 'Mark Call dentist done' }).click()
-  assert.deepEqual(await todoTexts(['Buy milk', 'Email Sam', 'Book flights', 'Call dentist']), ['Buy milk', 'Email Sam', 'Book flights', 'Call dentist'], 'done items go to the bottom')
-  await overlay.getByRole('button', { name: 'Remove Email Sam' }).click()
-  await overlay.locator('.today-section-head h2', { hasText: 'To do (2)' }).waitFor()
+  assert.deepEqual(await todoTexts(tab, ['Buy milk', 'Call dentist', 'Email Sam', 'Book flights']), ['Buy milk', 'Call dentist', 'Email Sam', 'Book flights'])
+  await tab.getByRole('checkbox', { name: 'Mark Call dentist done' }).click()
+  assert.deepEqual(await todoTexts(tab, ['Buy milk', 'Email Sam', 'Book flights', 'Call dentist']), ['Buy milk', 'Email Sam', 'Book flights', 'Call dentist'], 'done items go to the bottom')
+  await tab.getByRole('button', { name: 'Remove Email Sam' }).click()
+  await tab.locator('.today-section-head h2', { hasText: 'To do (2)' }).waitFor()
+  await tab.locator('.today-todo-text').first().fill('Buy milk and bread')
+  await page.keyboard.press('Enter')
 
-  // ---------- Reminders ----------
-  const rem = overlay.locator('section[aria-label="Reminders"]')
-  await rem.getByText('No reminders. Add things you do regularly.').waitFor()
-  // Streak: seed a reminder ticked the last 3 days
-  await page.evaluate(() => new Promise((res) => {
-    const r = indexedDB.open('my-productivity')
-    r.onsuccess = () => {
-      const tx = r.result.transaction('reminders', 'readwrite')
-      tx.objectStore('reminders').put({ id: 'seed', text: 'Read 10 pages', weekdays: [0, 1, 2, 3, 4, 5, 6], doneDates: ['2026-11-27', '2026-11-28', '2026-11-29'], createdAt: Date.now() + 10 })
-      tx.oncomplete = () => { r.result.close(); res() }
-    }
-  }))
-  await page.reload()
-  await overlay.waitFor()
+  // Reminders
+  const rem = tab.locator('section[aria-label="Reminders"]')
   const addReminder = async (text, offDays = []) => {
     await rem.getByRole('button', { name: '+ Add' }).click()
     await rem.getByLabel('New reminder').fill(text)
@@ -97,14 +104,12 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await rem.getByText('Not today (1)').waitFor()
   assert.deepEqual(await rem.locator('.rem-list').first().locator('.rem-title').allTextContents(), ['Read 10 pages', 'Work out', 'Drink water'])
   await rem.getByRole('button', { name: 'Not today (1)' }).click()
-  await rem.locator('.not-today .rem-title', { hasText: 'Long run' }).waitFor()
   await rem.locator('.not-today .rem-sub', { hasText: 'Sat' }).waitFor()
+  await rem.locator('li', { hasText: 'Read 10 pages' }).getByText('3 days in a row').waitFor()
   await rem.getByRole('checkbox', { name: 'Mark Work out done today' }).click()
   await rem.locator('h2', { hasText: 'Reminders (2 left)' }).waitFor()
-  await rem.locator('li', { hasText: 'Read 10 pages' }).getByText('3 days in a row').waitFor()
   await rem.getByRole('checkbox', { name: 'Mark Read 10 pages done today' }).click()
   await rem.locator('li', { hasText: 'Read 10 pages' }).getByText('4 days in a row').waitFor()
-  // Edit + delete
   await rem.locator('.rem-text', { hasText: 'Drink water' }).click()
   await rem.locator('.rem-edit .rem-input').fill('Drink 2L water')
   await page.keyboard.press('Enter')
@@ -112,22 +117,25 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await rem.locator('.rem-text', { hasText: 'Long run' }).click()
   await rem.getByRole('button', { name: 'Delete reminder' }).click()
   await rem.getByText('Not today').waitFor({ state: 'detached' })
+  await snap(page, 'today-02-tab-dark')
 
-  // Reload = fresh launch: pop-up again, with today's events (repeating included) and saved to-dos
+  // ---------- Fresh launch: the pop-up shows everything, read-only ----------
+  await page.goto(URL + '#/calendar')
   await page.reload()
   await overlay.waitFor()
   await overlay.locator('.today-event').first().waitFor()
   assert.deepEqual(await overlay.locator('.today-event-title').allTextContents(), ['Mum’s birthday', 'Swim', 'Staff meeting'])
   assert.equal(await overlay.locator('.today-event-title', { hasText: 'Dentist' }).count(), 0, 'tomorrow not shown')
-  assert.deepEqual(await todoTexts(['Buy milk', 'Book flights', 'Call dentist']), ['Buy milk', 'Book flights', 'Call dentist'])
+  assert.deepEqual(await todoTexts(overlay, ['Buy milk and bread', 'Book flights', 'Call dentist']), ['Buy milk and bread', 'Book flights', 'Call dentist'])
   await overlay.locator('h2', { hasText: 'Reminders (1 left)' }).waitFor()
+  assert.equal(await overlay.getByRole('button', { name: 'Clear done' }).count(), 0)
+  assert.equal(await overlay.getByRole('button', { name: /^Remove / }).count(), 0)
   await snap(page, 'today-01-popup-dark')
   await overlay.locator('.today-overlay-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight))
   await snap(page, 'today-01b-popup-reminders')
-
-  // Edit a to-do's text
-  await overlay.locator('.today-todo-text').first().fill('Buy milk and bread')
-  await page.keyboard.press('Enter')
+  // Ticking is still allowed in the pop-up
+  await overlay.getByRole('checkbox', { name: 'Mark Drink 2L water done today' }).click()
+  await overlay.locator('h2', { hasText: 'Reminders (0 left)' }).waitFor()
 
   // Continue closes it
   await overlay.getByRole('button', { name: 'Continue' }).click()
@@ -149,21 +157,17 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await page.clock.fastForward('31:00')
   await setVisibility('visible')
   await overlay.waitFor()
-  assert.deepEqual(await todoTexts(['Buy milk and bread', 'Book flights', 'Call dentist']), ['Buy milk and bread', 'Book flights', 'Call dentist'])
 
   // Tapping an event goes to that day in the calendar
   await overlay.locator('.today-event', { hasText: 'Staff meeting' }).click()
   await overlay.waitFor({ state: 'detached' })
   await page.locator('.time-event', { hasText: 'Staff meeting' }).waitFor()
 
-  // Clear done
+  // Clear done on the tab
   await page.goto(URL + '#/today')
-  await page.locator('.today-page').waitFor()
-  assert.equal(await overlay.count(), 0, 'no pop-up on the Today tab itself')
-  assert.equal(await page.locator('.tab-bar-item.active').textContent(), 'Today')
-  await snap(page, 'today-02-tab-dark')
-  await page.getByRole('button', { name: 'Clear done' }).click()
-  assert.deepEqual(await todoTexts(['Buy milk and bread', 'Book flights']), ['Buy milk and bread', 'Book flights'])
+  await tab.waitFor()
+  await tab.getByRole('button', { name: 'Clear done' }).click()
+  assert.deepEqual(await todoTexts(tab, ['Buy milk and bread', 'Book flights']), ['Buy milk and bread', 'Book flights'])
 
   // Settings switch turns the pop-up off
   await page.goto(URL + '#/settings')
@@ -174,32 +178,31 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await page.waitForTimeout(300)
   assert.equal(await overlay.count(), 0, 'turned off in Settings')
 
-  // Light mode + iPad screenshots
+  // Light mode screenshot
   await page.evaluate(() => localStorage.setItem('today.onOpen', 'on'))
   await page.emulateMedia({ colorScheme: 'light' })
   await page.reload()
   await overlay.waitFor()
   await snap(page, 'today-03-popup-light')
 
-  // Next day (Tuesday): ticks reset, Mon/Wed/Fri reminder moves to "Not today"
+  // Next day (Tuesday): ticks reset; the Mon/Wed/Fri reminder isn't due
   await page.clock.fastForward('24:00:00')
   await page.reload()
   await overlay.waitFor()
   const rem2 = overlay.locator('section[aria-label="Reminders"]')
-  await rem2.getByText('Not today (1)').waitFor()
+  await rem2.locator('.rem-title').first().waitFor()
+  assert.deepEqual(await rem2.locator('.rem-title').allTextContents(), ['Read 10 pages', 'Drink 2L water'])
   assert.equal(await rem2.getByRole('checkbox', { name: 'Mark Drink 2L water done today' }).getAttribute('aria-checked'), 'false')
-  assert.equal(await rem2.getByRole('checkbox', { name: 'Mark Read 10 pages done today' }).getAttribute('aria-checked'), 'false')
   await rem2.locator('li', { hasText: 'Read 10 pages' }).getByText('4 days in a row').waitFor()
   assert.deepEqual(errors, [])
   await ctx.close()
 
+  // iPad
   const ipad = await browser.newContext({ ...devices['iPad Pro 11 landscape'], colorScheme: 'dark' })
   const p2 = await ipad.newPage()
   await p2.clock.setFixedTime(new Date('2026-11-30T08:00:00'))
   await p2.goto(URL + '#/notes')
   await p2.getByRole('dialog', { name: 'Today' }).waitFor()
-  await p2.getByLabel('Add a to-do').fill('Plan Term 1')
-  await p2.keyboard.press('Enter')
   await snap(p2, 'today-04-ipad')
   await ipad.close()
 

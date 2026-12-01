@@ -150,7 +150,7 @@ export function TableBody({ data, onChange }: BodyProps<TableData>) {
                     {t}
                   </td>
                 ))}
-                <td />
+                <td className="nt-rowdel" />
               </tr>
             </tfoot>
           )}

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useHideTabBar } from '../../app/shell'
 import { useIsWide } from '../../hooks/useMediaQuery'
+import { FolderView } from '../folders/FolderView'
 import { NoteEditor } from './NoteEditor'
 import { NotesList } from './NotesList'
 import { deleteEmptyNotes } from './notesRepo'
@@ -11,6 +12,7 @@ export default function NotesTab() {
   return (
     <Routes>
       <Route index element={<NotesScreen />} />
+      <Route path="folder/:folderId" element={<div className="theme-minimal notes-root"><FolderView base="/notes" /></div>} />
       <Route path=":noteId" element={<NotesScreen />} />
     </Routes>
   )

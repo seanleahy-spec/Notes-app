@@ -79,8 +79,7 @@ const snap = async (page, name) => {
 
   // ---------- Money ----------
   await create('Money', 'My money')
-  page.once('dialog', () => {})
-  await page.getByRole('button', { name: '+ Add' }).first().click()
+  await page.locator('section[aria-label="Accounts"]').getByRole('button', { name: '+ Add' }).click()
   await page.locator('.dialog-input').fill('Bank')
   await dialog.getByRole('button', { name: 'Next' }).click()
   await page.locator('.dialog-input').fill('1000')
@@ -130,6 +129,7 @@ const snap = async (page, name) => {
 
   // ---------- Scoreboard ----------
   await create('Scoreboard', 'Uno night')
+  await page.getByRole('button', { name: /^General / }).click()
   await page.getByRole('button', { name: '+ Player' }).click()
   await page.locator('.dialog-input').fill('Sam')
   await dialog.getByRole('button', { name: 'Add' }).click()

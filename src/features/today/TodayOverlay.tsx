@@ -5,7 +5,7 @@ export function TodayOverlay({ onClose }: { onClose: () => void }) {
   return (
     <div className="today-overlay theme-minimal" role="dialog" aria-modal="true" aria-label="Today">
       <div className="today-overlay-scroll">
-        <TodayView onLeave={onClose} />
+        <TodayView onLeave={onClose} readOnly />
       </div>
       <div className="today-overlay-foot">
         <button type="button" className="today-continue" onClick={onClose}>

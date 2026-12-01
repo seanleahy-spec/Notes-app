@@ -5,6 +5,7 @@ import { useDialogs } from '../../../components/dialogs'
 import { ChevronDownIcon, XCircleFillIcon } from '../../../components/Icons'
 import { newId } from '../../../db/db'
 import { accountBalance, CURRENCIES, formatMoney, moneyTotals } from './money'
+import { MoneyGoals } from './MoneyGoals'
 import type { BodyProps, Debt, MoneyAccount, MoneyData } from './types'
 
 const today = () => format(new Date(), 'yyyy-MM-dd')
@@ -91,6 +92,8 @@ export function MoneyBody({ data, onChange }: BodyProps<MoneyData>) {
           <ChevronDownIcon size={12} />
         </label>
       </section>
+
+      <MoneyGoals data={data} onChange={onChange} />
 
       {/* Accounts */}
       <section aria-label="Accounts">

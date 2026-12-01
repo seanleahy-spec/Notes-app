@@ -11,7 +11,7 @@ import { addTodo, clearDoneTodos, removeTodo, updateTodo, useTodos } from './tod
 import './today.css'
 
 /** Today's calendar + a running to-do list. Used by the launch pop-up and the Today tab. */
-export function TodayView({ onLeave }: { onLeave?: () => void }) {
+export function TodayView({ onLeave, readOnly = false }: { onLeave?: () => void; readOnly?: boolean }) {
   const navigate = useNavigate()
   const key = todayKey()
   const events = useEventsBetween(key, key)
@@ -43,6 +43,9 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
         className={'today-check' + (t.done ? ' on' : '')}
         onClick={() => updateTodo(t.id, { done: !t.done })}
       />
+      {readOnly ? (
+        <span className="today-todo-text">{t.text}</span>
+      ) : (
       <input
         className="today-todo-text"
         aria-label="To-do"
@@ -54,9 +57,12 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
         }}
         onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
       />
-      <button type="button" className="today-x" aria-label={`Remove ${t.text}`} onClick={() => removeTodo(t.id)}>
-        <XCircleFillIcon size={16} />
-      </button>
+      )}
+      {!readOnly && (
+        <button type="button" className="today-x" aria-label={`Remove ${t.text}`} onClick={() => removeTodo(t.id)}>
+          <XCircleFillIcon size={16} />
+        </button>
+      )}
     </li>
   )
 
@@ -91,12 +97,13 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
       <section className="today-section" aria-label="To do">
         <div className="today-section-head">
           <h2>To do{open.length ? ` (${open.length})` : ''}</h2>
-          {done.length > 0 && (
+          {done.length > 0 && !readOnly && (
             <button type="button" className="today-link" onClick={() => clearDoneTodos()}>
               Clear done
             </button>
           )}
         </div>
+        {!readOnly && (
         <div className="today-add">
           <input
             placeholder="Message someone back, buy something…"
@@ -110,14 +117,17 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
             Add
           </button>
         </div>
-        {todos && todos.length === 0 && <p className="today-empty">Nothing to do. Add something above.</p>}
+        )}
+        {todos && todos.length === 0 && (
+          <p className="today-empty">{readOnly ? 'Nothing to do' : 'Nothing to do. Add something above.'}</p>
+        )}
         <ul className="today-todos">
           {open.map(todoRow)}
           {done.map(todoRow)}
         </ul>
       </section>
 
-      <RemindersSection todayKey={key} />
+      <RemindersSection todayKey={key} readOnly={readOnly} />
     </div>
   )
 }

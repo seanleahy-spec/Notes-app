@@ -5,12 +5,18 @@ import { ActionMenu } from '../../components/ActionMenu'
 import { useDialogs } from '../../components/dialogs'
 import { EllipsisCircleIcon, PlusIcon } from '../../components/Icons'
 import { NavBar } from '../../components/NavBar'
+import { FolderRows } from '../folders/FolderRows'
+import { moveBoard, useFolderIds, usePickFolder } from '../folders/foldersRepo'
 import type { Whiteboard } from '../../db/db'
 import { BoardPreview } from './BoardPreview'
 import { createBoard, deleteBoard, renameBoard, useBoards } from './boardsRepo'
 
 export function BoardList() {
-  const boards = useBoards()
+  const allBoards = useBoards()
+  const folderIds = useFolderIds()
+  const pickFolder = usePickFolder()
+  // Boards inside a folder only show inside that folder.
+  const boards = allBoards?.filter((b) => !(b.folderId && folderIds?.has(b.folderId)))
   const navigate = useNavigate()
   const { prompt, confirm } = useDialogs()
 
@@ -43,7 +49,8 @@ export function BoardList() {
       />
       <div className="page-scroll">
         <h1 className="wb-list-title">Whiteboards</h1>
-        {boards && boards.length === 0 && (
+        <FolderRows base="/whiteboards" />
+        {allBoards && allBoards.length === 0 && (
           <div className="wb-empty">
             <p>No whiteboards</p>
             <button type="button" className="wb-empty-button" onClick={create}>
@@ -67,6 +74,13 @@ export function BoardList() {
                   trigger={<EllipsisCircleIcon size={20} />}
                   items={[
                     { label: 'Rename', onSelect: () => rename(b) },
+                    {
+                      label: 'Move to Folder',
+                      onSelect: async () => {
+                        const f = await pickFolder(b.folderId)
+                        if (f !== undefined) await moveBoard(b.id, f)
+                      },
+                    },
                     { label: 'Delete', destructive: true, onSelect: () => remove(b) },
                   ]}
                 />

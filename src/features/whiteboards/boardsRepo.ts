@@ -7,10 +7,10 @@ export function useBoards(): Whiteboard[] | undefined {
   return useLiveQuery(() => db.whiteboards.orderBy('updatedAt').reverse().toArray(), [])
 }
 
-export async function createBoard(): Promise<string> {
+export async function createBoard(folderId: string | null = null): Promise<string> {
   const now = Date.now()
   const id = newId()
-  await db.whiteboards.add({ id, name: 'Untitled', elements: [], viewport: null, createdAt: now, updatedAt: now })
+  await db.whiteboards.add({ id, name: 'Untitled', elements: [], viewport: null, folderId, createdAt: now, updatedAt: now })
   return id
 }
 

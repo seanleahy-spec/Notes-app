@@ -22,6 +22,8 @@ export interface Note {
   type?: NoteType
   /** Structured content for non-text kinds (table rows, money accounts, …). */
   data?: unknown
+  /** Folder it lives in (missing/null = top level). */
+  folderId?: string | null
   createdAt: number
   updatedAt: number
 }
@@ -61,6 +63,8 @@ export interface CalendarEvent {
 export interface Whiteboard {
   id: string
   name: string
+  /** Folder it lives in (missing/null = top level). */
+  folderId?: string | null
   elements: WbElement[]
   viewport: SavedViewport | null
   createdAt: number
@@ -85,12 +89,20 @@ export interface Reminder {
   createdAt: number
 }
 
+/** A folder that can hold both notes and whiteboards. */
+export interface Folder {
+  id: string
+  name: string
+  createdAt: number
+}
+
 class AppDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   events!: EntityTable<CalendarEvent, 'id'>
   whiteboards!: EntityTable<Whiteboard, 'id'>
   todos!: EntityTable<Todo, 'id'>
   reminders!: EntityTable<Reminder, 'id'>
+  folders!: EntityTable<Folder, 'id'>
 
   constructor() {
     super('my-productivity')
@@ -111,6 +123,9 @@ class AppDatabase extends Dexie {
     })
     this.version(6).stores({
       reminders: 'id, createdAt',
+    })
+    this.version(7).stores({
+      folders: 'id, name',
     })
   }
 }

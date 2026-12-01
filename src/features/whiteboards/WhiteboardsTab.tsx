@@ -3,6 +3,7 @@ import { Route, Routes, useParams } from 'react-router-dom'
 import { useHideTabBar } from '../../app/shell'
 import { NavBar } from '../../components/NavBar'
 import type { Whiteboard } from '../../db/db'
+import { FolderView } from '../folders/FolderView'
 import { BoardEditor } from './BoardEditor'
 import { BoardList } from './BoardList'
 import { getBoard } from './boardsRepo'
@@ -12,6 +13,7 @@ export default function WhiteboardsTab() {
   return (
     <Routes>
       <Route index element={<BoardList />} />
+      <Route path="folder/:folderId" element={<FolderView base="/whiteboards" />} />
       <Route path=":boardId" element={<BoardRoute />} />
     </Routes>
   )

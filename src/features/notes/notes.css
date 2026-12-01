@@ -756,27 +756,43 @@ li.done .nt-step-text {
   font-size: 15px;
 }
 
+.nt-table {
+  --grid: color-mix(in srgb, var(--text) 24%, transparent);
+  --grid-strong: color-mix(in srgb, var(--text) 50%, transparent);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Soft but clear gridlines around every cell. */
 .nt-table th,
 .nt-table td {
-  border-bottom: 0.5px solid var(--separator);
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
   padding: 0;
   text-align: left;
 }
 
-.nt-table th + th,
-.nt-table td + td {
-  border-left: 0.5px solid var(--separator);
-}
-
-.nt-table th.nt-rownum + th,
-.nt-table td.nt-rownum + td,
-.nt-table th.nt-rowdel,
-.nt-table td.nt-rowdel {
-  border-left: none;
-}
-
 .nt-table thead th {
-  border-bottom: 1px solid var(--text-2);
+  border-top: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid-strong);
+  background: var(--fill);
+}
+
+.nt-table tbody tr:last-child td {
+  border-bottom: 1px solid var(--grid);
+}
+
+/* First data column gets the left edge of the frame. */
+.nt-table th.nt-rownum + th,
+.nt-table td.nt-rownum + td {
+  border-left: 1px solid var(--grid);
+}
+
+/* Row numbers and delete buttons sit outside the grid. */
+.nt-table .nt-rownum,
+.nt-table .nt-rowdel {
+  border: none !important;
+  background: none !important;
 }
 
 .nt-th {
@@ -862,8 +878,7 @@ li.done .nt-step-text {
 }
 
 .nt-table tfoot td {
-  border-bottom: none;
-  border-top: 1px solid var(--text-2);
+  border-top: 1px solid var(--grid-strong);
   padding: 11px 6px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1182,4 +1197,640 @@ li.done .nt-step-text {
 
 .nt-field input[type='date'] {
   color: var(--text);
+}
+
+/* List: tick-box on/off */
+.nt-bullet {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nt-bullet::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.nt-tickswitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 6px 0;
+  align-self: flex-start;
+}
+
+.nt-tickswitch.on {
+  color: var(--text);
+}
+
+.nt-tickswitch-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px dashed var(--text-3);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.nt-tickswitch.on .nt-tickswitch-box {
+  border: 1px solid var(--text);
+}
+
+.nt-tickswitch:not(.on) .nt-tickswitch-box::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transform: translate(-50%, -50%);
+}
+
+.nt-tickswitch.compact {
+  padding: 10px 4px 10px 0;
+  align-self: center;
+}
+
+/* Money: savings goals */
+.nt-goal {
+  border: 1px solid var(--separator);
+  padding: 14px 14px 10px;
+  margin-top: 10px;
+}
+
+.nt-goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.nt-goal-name {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.nt-goal-status {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.nt-goal-status.good {
+  color: var(--ev-green);
+}
+
+.nt-goal-status.bad {
+  color: var(--ev-orange);
+}
+
+.nt-goal-amounts {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nt-goal-saved {
+  font-size: 28px;
+  font-weight: 300;
+}
+
+.nt-goal-target {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.nt-goal-bar {
+  position: relative;
+  height: 4px;
+  background: var(--fill-strong);
+}
+
+.nt-goal-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text);
+  transition: width 0.3s ease;
+}
+
+.nt-goal-bar b {
+  position: absolute;
+  top: -4px;
+  width: 1px;
+  height: 12px;
+  background: var(--text-2);
+}
+
+.nt-goal-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.nt-goal-plan {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.nt-goal-plan strong {
+  font-weight: 500;
+}
+
+.nt-goal-counts {
+  margin: 6px 0 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.nt-goal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.nt-goal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0 14px;
+}
+
+.nt-goal-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.nt-goal-form-row .nt-field > span {
+  width: auto;
+}
+
+.nt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nt-chip {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 7px 10px;
+  border: 1px solid var(--separator);
+  color: var(--text-2);
+}
+
+.nt-chip.on {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.nt-link.strong {
+  align-self: flex-start;
+  border: 1px solid var(--text);
+  padding: 9px 14px;
+}
+
+.nt-link:disabled {
+  opacity: 0.35;
+}
+
+/* ================= Scoreboard types ================= */
+.sc-chooser .nt-label {
+  display: block;
+  margin: 6px 0 10px;
+}
+
+.sc-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 18px;
+}
+
+.sc-player-chip {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 7px 12px;
+  border: 1px solid var(--separator);
+  color: var(--text);
+}
+
+.sc-player-chip.add {
+  color: var(--text-2);
+  border-style: dashed;
+}
+
+.sc-name {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-big {
+  font-size: 56px;
+  font-weight: 300;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-sub {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.sc-status {
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin: 14px 0 4px;
+  min-height: 1em;
+}
+
+.sc-settings {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--separator);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sc-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sc-setting .nt-toggle button:disabled {
+  opacity: 0.4;
+}
+
+.sc-rules {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.nt-actions button:disabled {
+  opacity: 0.35;
+}
+
+/* Tally */
+.sc-tally-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.sc-tally-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  border: 1px solid var(--separator);
+  min-width: 0;
+}
+
+.sc-tally-col.lead {
+  border-color: var(--text);
+}
+
+.sc-tally-col.lead .sc-sub {
+  color: var(--text);
+}
+
+.sc-win {
+  margin-top: 8px;
+  width: 100%;
+  padding: 12px 4px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Ping pong */
+.sc-pp-meta,
+.sc-darts-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sc-pp-court {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--separator);
+}
+
+.sc-pp-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px 8px 16px;
+  min-width: 0;
+}
+
+.sc-pp-side + .sc-pp-side {
+  border-left: 1px solid var(--separator);
+}
+
+.sc-pp-side:active {
+  background: var(--fill);
+}
+
+.sc-pp-side.won {
+  background: var(--fill);
+}
+
+.sc-pp-side:disabled {
+  opacity: 1;
+}
+
+.sc-pp-points {
+  font-size: 84px;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-serve {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.sc-serve.on {
+  color: var(--text);
+}
+
+.sc-pp-games {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Darts */
+.sc-darts-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--separator);
+}
+
+.sc-darts-players li,
+.sc-golf-players li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--separator);
+}
+
+.sc-darts-players li.throwing,
+.sc-golf-players li.lead {
+  background: var(--fill);
+}
+
+.sc-darts-players li.won .sc-sub {
+  color: var(--text);
+}
+
+.sc-darts-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sc-darts-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.sc-darts-stat i {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.sc-darts-left {
+  font-size: 34px;
+  font-weight: 300;
+  min-width: 70px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-darts-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sc-darts-entry input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid var(--separator);
+  background: none;
+  outline: none;
+  font-size: 22px;
+  padding: 8px 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-darts-entry input::placeholder {
+  font-size: 15px;
+  color: var(--text-3);
+}
+
+.sc-quick {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.sc-quick button {
+  padding: 9px 0;
+  border: 1px solid var(--separator);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-turns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.sc-turns li {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.sc-turns li.bust {
+  color: var(--text-2);
+}
+
+/* Mini golf */
+.sc-golf-hole {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--separator);
+  border-bottom: 1px solid var(--separator);
+  padding: 4px 0;
+  margin-bottom: 4px;
+}
+
+.sc-golf-hole-label {
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.sc-golf-hole-label i {
+  font-style: normal;
+  color: var(--text-2);
+}
+
+.sc-golf-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sc-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--separator);
+}
+
+.sc-stepper button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.sc-stepper button:disabled {
+  opacity: 0.3;
+}
+
+.sc-stepper-value {
+  min-width: 40px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-cap {
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.sc-card-wrap {
+  overflow-x: auto;
+  margin: 18px -24px 0;
+  padding: 0 24px;
+}
+
+.sc-card {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-card th,
+.sc-card td {
+  border: 1px solid var(--separator);
+  padding: 0;
+  min-width: 28px;
+  height: 30px;
+  text-align: center;
+  font-weight: 400;
+}
+
+.sc-card tbody th {
+  text-align: left;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.sc-card thead th {
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.sc-card thead th button {
+  width: 100%;
+  height: 30px;
+  color: inherit;
+}
+
+.sc-card .cur {
+  background: var(--fill-strong);
+  color: var(--text);
+}
+
+.sc-card .tot {
+  font-weight: 500;
+  padding: 0 6px;
 }

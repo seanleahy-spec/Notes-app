@@ -33,11 +33,13 @@ interface DialogApi {
   alert: (o: { title: string; message?: string }) => Promise<void>
 }
 
-type Pending =
+type Pending = { id: number } & (
   | { kind: 'choose'; options: ChooseOptions<string>; resolve: (v: string | null) => void }
   | { kind: 'confirm'; options: ConfirmOptions; resolve: (v: boolean) => void }
   | { kind: 'prompt'; options: PromptOptions; resolve: (v: string | null) => void }
   | { kind: 'alert'; options: { title: string; message?: string }; resolve: () => void }
+)
+let dialogSeq = 0
 
 const DialogContext = createContext<DialogApi | null>(null)
 
@@ -54,19 +56,19 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     choose: useCallback(
       <T extends string>(options: ChooseOptions<T>) =>
         new Promise<T | null>((resolve) =>
-          setPending({ kind: 'choose', options, resolve: resolve as (v: string | null) => void }),
+          setPending({ id: ++dialogSeq, kind: 'choose', options, resolve: resolve as (v: string | null) => void }),
         ),
       [],
     ),
-    confirm: useCallback((options) => new Promise((resolve) => setPending({ kind: 'confirm', options, resolve })), []),
-    prompt: useCallback((options) => new Promise((resolve) => setPending({ kind: 'prompt', options, resolve })), []),
-    alert: useCallback((options) => new Promise((resolve) => setPending({ kind: 'alert', options, resolve })), []),
+    confirm: useCallback((options) => new Promise((resolve) => setPending({ id: ++dialogSeq, kind: 'confirm', options, resolve })), []),
+    prompt: useCallback((options) => new Promise((resolve) => setPending({ id: ++dialogSeq, kind: 'prompt', options, resolve })), []),
+    alert: useCallback((options) => new Promise((resolve) => setPending({ id: ++dialogSeq, kind: 'alert', options, resolve })), []),
   }
 
   return (
     <DialogContext.Provider value={api}>
       {children}
-      {pending && <DialogView pending={pending} onDone={() => setPending(null)} />}
+      {pending && <DialogView key={pending.id} pending={pending} onDone={() => setPending((p) => (p === pending ? null : p))} />}
     </DialogContext.Provider>
   )
 }

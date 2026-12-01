@@ -22,6 +22,7 @@ import {
 } from '../../components/Icons'
 import { primeKeyboard } from '../../components/keyboard'
 import { newId, type Whiteboard } from '../../db/db'
+import { moveBoard, usePickFolder } from '../folders/foldersRepo'
 import { deleteBoard, renameBoard, saveElements, saveViewport } from './boardsRepo'
 import { ElementView, strokePath } from './ElementView'
 import {
@@ -79,6 +80,8 @@ const SHAPES: { shape: ShapeKind; label: string; icon: React.ReactNode }[] = [
 export function BoardEditor({ board }: { board: Whiteboard }) {
   const navigate = useNavigate()
   const { prompt, confirm } = useDialogs()
+  const pickFolder = usePickFolder()
+  const folderRef = useRef(board.folderId ?? null)
   const [name, setName] = useState(board.name)
 
   // ---------- Elements + undo history ----------
@@ -646,6 +649,15 @@ export function BoardEditor({ board }: { board: Whiteboard }) {
             trigger={<EllipsisCircleIcon size={22} />}
             items={[
               { label: 'Rename', onSelect: rename },
+              {
+                label: 'Move to Folder',
+                onSelect: async () => {
+                  const f = await pickFolder(folderRef.current)
+                  if (f === undefined) return
+                  folderRef.current = f
+                  await moveBoard(board.id, f)
+                },
+              },
               { label: 'Delete Whiteboard', destructive: true, onSelect: remove },
             ]}
           />

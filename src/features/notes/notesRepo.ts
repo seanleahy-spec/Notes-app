@@ -8,11 +8,11 @@ export function useNotes(): Note[] | undefined {
   return useLiveQuery(() => db.notes.orderBy('updatedAt').reverse().toArray(), [])
 }
 
-export async function createNote(type: NoteType = 'note'): Promise<string> {
+export async function createNote(type: NoteType = 'note', folderId: string | null = null): Promise<string> {
   const now = Date.now()
   const id = newId()
   const data = type === 'note' ? undefined : kindOf(type).initial()
-  await db.notes.add({ id, title: '', content: null, text: '', type, data, createdAt: now, updatedAt: now })
+  await db.notes.add({ id, title: '', content: null, text: '', type, data, folderId, createdAt: now, updatedAt: now })
   return id
 }
 

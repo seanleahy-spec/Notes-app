@@ -7,7 +7,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { useLocation } from 'react-router-dom'
 import { ActionMenu } from '../../components/ActionMenu'
 import { useDialogs } from '../../components/dialogs'
-import { ChevronLeftIcon, EllipsisCircleIcon, PencilIcon, TrashIcon } from '../../components/Icons'
+import { ChevronLeftIcon, EllipsisCircleIcon, FolderIcon, PencilIcon, TrashIcon } from '../../components/Icons'
+import { moveNote, usePickFolder } from '../folders/foldersRepo'
 import { NavBar } from '../../components/NavBar'
 import type { Note } from '../../db/db'
 import { FormatToolbar } from './FormatToolbar'
@@ -16,7 +17,7 @@ import { ListBody } from './kinds/ListBody'
 import { MoneyBody } from './kinds/MoneyBody'
 import { PlanBody } from './kinds/PlanBody'
 import { kindOf } from './kinds/registry'
-import { ScoreBody } from './kinds/ScoreBody'
+import { ScoreBody } from './kinds/score/ScoreBody'
 import { TableBody } from './kinds/TableBody'
 import type { BodyProps } from './kinds/types'
 import { editorDate } from './noteDates'
@@ -90,6 +91,8 @@ function LoadedEditor({ id, note, showBack, onClose }: Props & { note: Note }) {
   const titleRef = useRef<HTMLTextAreaElement>(null)
   const richEditor = useRef<Editor | null>(null)
   const deleted = useRef(false)
+  const pickFolder = usePickFolder()
+  const folderRef = useRef(note.folderId ?? null)
 
   // ---- Autosave: batch changes and write them shortly after typing stops.
   const pending = useRef<Patch>({})
@@ -218,6 +221,16 @@ function LoadedEditor({ id, note, showBack, onClose }: Props & { note: Note }) {
                   onSelect: () => {
                     titleRef.current?.focus()
                     titleRef.current?.select()
+                  },
+                },
+                {
+                  label: 'Move to Folder',
+                  icon: <FolderIcon size={18} />,
+                  onSelect: async () => {
+                    const f = await pickFolder(folderRef.current)
+                    if (f === undefined) return
+                    folderRef.current = f
+                    await moveNote(id, f)
                   },
                 },
                 { label: 'Delete', icon: <TrashIcon size={18} />, destructive: true, onSelect: handleDelete },

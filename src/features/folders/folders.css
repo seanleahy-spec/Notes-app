@@ -1,0 +1,102 @@
+/* Folders: shared by the Notes and Whiteboards lists. */
+.folders {
+  margin: 18px 0 6px;
+}
+
+.folders-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.folders-head h2 {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.folders-add {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 6px 0 6px 10px;
+}
+
+.folders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.folders-list li {
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--text);
+}
+
+.folder-row svg {
+  flex-shrink: 0;
+  stroke-width: 1.3;
+}
+
+.folder-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-count {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-row > svg:last-child {
+  color: var(--text-3);
+}
+
+.folder-page .page-scroll {
+  padding: 0 20px 32px;
+}
+
+.folder-page {
+  --swipe-gray: #48484a;
+}
+
+.folder-page .swipe-row-content {
+  background: var(--bg);
+}
+
+.folder-kicker {
+  margin: 8px 0 4px;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.folder-title {
+  margin: 0 0 14px;
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.wb-list-page .folders {
+  margin: 0 0 22px;
+}

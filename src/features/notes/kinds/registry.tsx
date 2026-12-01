@@ -10,6 +10,10 @@ import {
 } from '../../../components/Icons'
 import { newId } from '../../../db/db'
 import { formatMoney, moneyTotals } from './money'
+import { dartsState } from './score/DartsScore'
+import { golfTotals } from './score/MiniGolfScore'
+import { matchState } from './score/PingPongScore'
+import { tallyWins } from './score/TallyScore'
 import type { DraftData, ListData, MoneyData, NoteType, PlanData, ScoreData, TableData } from './types'
 
 export interface NoteKind {
@@ -64,10 +68,11 @@ export const NOTE_KINDS: NoteKind[] = [
     initial: (): MoneyData => ({ currency: 'AUD', accounts: [], debts: [] }),
     summary: (raw) => {
       const d = raw as MoneyData
-      if (!d.accounts.length && !d.debts.length) return ''
+      if (!d.accounts.length && !d.debts.length && !d.goals?.length) return ''
       const t = moneyTotals(d)
       return nonEmpty([
         `Net ${formatMoney(t.net, d.currency)}`,
+        ...(d.goals ?? []).map((g) => g.name),
         ...d.accounts.map((a) => a.name),
         ...d.debts.map((x) => `${x.person} ${x.reason}`),
       ])
@@ -91,10 +96,33 @@ export const NOTE_KINDS: NoteKind[] = [
     icon: ScoreIcon,
     initial: (): ScoreData => {
       const players = ['Player 1', 'Player 2'].map((name) => ({ id: newId(), name }))
-      return { players, rounds: [{}], lowWins: false, history: [] }
+      // mode null = ask which kind of scoreboard first
+      return { mode: null, players, rounds: [{}], lowWins: false, history: [] }
     },
     summary: (raw) => {
       const d = raw as ScoreData
+      const names = d.players.map((p) => p.name)
+      if (d.mode === null) return ''
+      if (d.mode === 'tally') {
+        const wins = tallyWins(d)
+        return d.tally?.games.length ? `Tally\n${names.map((n, i) => `${n} ${wins[i]}`).join(' · ')}` : ''
+      }
+      if (d.mode === 'pingpong' && d.pingpong) {
+        const m = matchState(d.pingpong)
+        const played = d.pingpong.games.some((g) => g.length)
+        if (!played && !d.pingpong.history.length) return ''
+        return `Ping pong\n${played ? `${names[0]} ${m.gamesWon[0]}–${m.gamesWon[1]} ${names[1]}` : `Last: ${d.pingpong.history[0].winner} won`}`
+      }
+      if (d.mode === 'darts' && d.darts) {
+        const s = dartsState(d.darts, d.players.length)
+        if (!d.darts.legs.some((l) => l.turns.length) && !d.darts.history.length) return ''
+        return `Darts ${d.darts.start}\n${names.map((n, i) => `${n} ${s.remaining[i]}`).join(' · ')}`
+      }
+      if (d.mode === 'minigolf' && d.minigolf) {
+        const t = golfTotals(d)
+        if (!t.some((x) => x > 0) && !d.minigolf.history.length) return ''
+        return `Mini golf\n${names.map((n, i) => `${n} ${t[i]}`).join(' · ')}`
+      }
       const totals = scoreTotals(d)
       const played = d.rounds.some((r) => Object.values(r).some((v) => v !== ''))
       if (!played && !d.history.length) return ''

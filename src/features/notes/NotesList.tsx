@@ -3,9 +3,11 @@ import { enAU } from 'date-fns/locale'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDialogs } from '../../components/dialogs'
-import { GearIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon, XCircleFillIcon } from '../../components/Icons'
+import { FolderIcon, GearIcon, PencilIcon, PlusIcon, SearchIcon, TrashIcon, XCircleFillIcon } from '../../components/Icons'
 import { primeKeyboard } from '../../components/keyboard'
 import { NavBar } from '../../components/NavBar'
+import { FolderRows } from '../folders/FolderRows'
+import { moveNote, useFolderIds, usePickFolder } from '../folders/foldersRepo'
 import { Sheet } from '../../components/Sheet'
 import { SwipeRow } from '../../components/SwipeRow'
 import type { Note } from '../../db/db'
@@ -28,8 +30,17 @@ export function NotesList({ selectedId }: { selectedId?: string }) {
   const [openRow, setOpenRow] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
 
+  const folderIds = useFolderIds()
+  const pickFolder = usePickFolder()
   const searching = query.trim() !== ''
-  const visible = useMemo(() => (notes ?? []).filter((n) => noteMatches(n, query)), [notes, query])
+  // Notes inside a folder only appear in that folder (and in search results).
+  const visible = useMemo(
+    () =>
+      (notes ?? []).filter((n) =>
+        searching ? noteMatches(n, query) : !(n.folderId && folderIds?.has(n.folderId)),
+      ),
+    [notes, query, searching, folderIds],
+  )
   const now = Date.now()
 
   const sections = useMemo(() => {
@@ -107,7 +118,9 @@ export function NotesList({ selectedId }: { selectedId?: string }) {
           )}
         </label>
 
-        {notes && visible.length === 0 && (
+        {!searching && <FolderRows base="/notes" />}
+
+        {notes && visible.length === 0 && (searching || notes.length === 0) && (
           <div className="notes-empty">
             <p>{searching ? 'No results' : 'No notes'}</p>
             {!searching && (
@@ -130,6 +143,15 @@ export function NotesList({ selectedId }: { selectedId?: string }) {
                       open={openRow === note.id}
                       onOpenChange={(o) => setOpenRow(o ? note.id : null)}
                       actions={[
+                        {
+                          label: 'Move',
+                          icon: <FolderIcon size={18} />,
+                          color: '#636366',
+                          onSelect: async () => {
+                            const f = await pickFolder(note.folderId)
+                            if (f !== undefined) await moveNote(note.id, f)
+                          },
+                        },
                         { label: 'Rename', icon: <PencilIcon size={18} />, color: 'var(--swipe-gray)', onSelect: () => handleRename(note) },
                         { label: 'Delete', icon: <TrashIcon size={18} />, color: 'var(--red)', onSelect: () => handleDelete(note) },
                       ]}

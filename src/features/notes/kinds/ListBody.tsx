@@ -17,13 +17,19 @@ export function ListBody({ data, onChange }: BodyProps<ListData>) {
   const [draft, setDraft] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const tpl = TEMPLATES[data.template] ?? TEMPLATES.general
+  const addLabel = `Add ${/^[aeiou]/i.test(tpl.noun) ? 'an' : 'a'} ${tpl.noun}`
+  const addCheckable = data.addCheckable !== false
+  const hasTick = (i: ListItem) => i.checkable !== false
 
   const update = (id: string, patch: Partial<ListItem>) =>
     onChange({ ...data, items: data.items.map((i) => (i.id === id ? { ...i, ...patch } : i)) })
   const add = () => {
     const text = draft.trim()
     if (!text) return
-    onChange({ ...data, items: [{ id: newId(), text, done: false, rating: 0, note: '', tag: '', addedAt: Date.now() }, ...data.items] })
+    onChange({
+      ...data,
+      items: [{ id: newId(), text, checkable: addCheckable, done: false, rating: 0, note: '', tag: '', addedAt: Date.now() }, ...data.items],
+    })
     setDraft('')
   }
   const remove = (id: string) => onChange({ ...data, items: data.items.filter((i) => i.id !== id) })
@@ -31,22 +37,26 @@ export function ListBody({ data, onChange }: BodyProps<ListData>) {
   const sorted = [...data.items].sort((a, b) =>
     data.sort === 'az' ? a.text.localeCompare(b.text) : b.addedAt - a.addedAt,
   )
-  const todo = sorted.filter((i) => !i.done)
-  const done = sorted.filter((i) => i.done)
+  const todo = sorted.filter((i) => !hasTick(i) || !i.done)
+  const done = sorted.filter((i) => hasTick(i) && i.done)
 
   const row = (item: ListItem) => {
     const isOpen = open === item.id
     return (
       <li key={item.id} className={(item.done ? 'done ' : '') + (isOpen ? 'open' : '')}>
         <div className="nt-row">
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={item.done}
-            aria-label={`Mark ${item.text} ${item.done ? 'not done' : 'done'}`}
-            className={'nt-check' + (item.done ? ' on' : '')}
-            onClick={() => update(item.id, { done: !item.done })}
-          />
+          {hasTick(item) ? (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={item.done}
+              aria-label={`Mark ${item.text} ${item.done ? 'not done' : 'done'}`}
+              className={'nt-check' + (item.done ? ' on' : '')}
+              onClick={() => update(item.id, { done: !item.done })}
+            />
+          ) : (
+            <span className="nt-bullet" aria-hidden="true" />
+          )}
           <button type="button" className="nt-row-text nt-row-button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : item.id)}>
             <span className="nt-row-title">{item.text}</span>
             {(item.tag || item.rating > 0 || item.note) && (
@@ -61,6 +71,15 @@ export function ListBody({ data, onChange }: BodyProps<ListData>) {
         {isOpen && (
           <div className="nt-detail">
             <input className="nt-input wide" aria-label="Name" value={item.text} onChange={(e) => update(item.id, { text: e.target.value })} />
+            <button
+              type="button"
+              className={'nt-tickswitch' + (hasTick(item) ? ' on' : '')}
+              aria-pressed={hasTick(item)}
+              onClick={() => update(item.id, { checkable: !hasTick(item), done: false })}
+            >
+              <span className="nt-tickswitch-box" />
+              Tick box
+            </button>
             <div className="nt-stars" role="radiogroup" aria-label="Rating">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -127,10 +146,20 @@ export function ListBody({ data, onChange }: BodyProps<ListData>) {
       </div>
 
       <div className="nt-add">
+        <button
+          type="button"
+          className={'nt-tickswitch compact' + (addCheckable ? ' on' : '')}
+          aria-pressed={addCheckable}
+          aria-label={addCheckable ? 'New items have a tick box' : 'New items are just listed'}
+          title={addCheckable ? 'New items have a tick box' : 'New items are just listed'}
+          onClick={() => onChange({ ...data, addCheckable: !addCheckable })}
+        >
+          <span className="nt-tickswitch-box" />
+        </button>
         <input
           className="nt-input wide"
-          placeholder={`Add a ${tpl.noun}…`}
-          aria-label={`Add a ${tpl.noun}`}
+          placeholder={`${addLabel}…`}
+          aria-label={addLabel}
           value={draft}
           enterKeyHint="done"
           onChange={(e) => setDraft(e.target.value)}
