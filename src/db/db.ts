@@ -74,11 +74,23 @@ export interface Todo {
   createdAt: number
 }
 
+/** A repeating reminder ("work out", "drink water") shown on chosen weekdays. */
+export interface Reminder {
+  id: string
+  text: string
+  /** Days it applies to (0 = Sunday … 6 = Saturday). All seven = every day. */
+  weekdays: number[]
+  /** Dates ('yyyy-MM-dd') it was ticked off. */
+  doneDates: string[]
+  createdAt: number
+}
+
 class AppDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   events!: EntityTable<CalendarEvent, 'id'>
   whiteboards!: EntityTable<Whiteboard, 'id'>
   todos!: EntityTable<Todo, 'id'>
+  reminders!: EntityTable<Reminder, 'id'>
 
   constructor() {
     super('my-productivity')
@@ -96,6 +108,9 @@ class AppDatabase extends Dexie {
     })
     this.version(5).stores({
       todos: 'id, createdAt',
+    })
+    this.version(6).stores({
+      reminders: 'id, createdAt',
     })
   }
 }

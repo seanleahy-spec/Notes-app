@@ -69,6 +69,50 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await overlay.getByRole('button', { name: 'Remove Email Sam' }).click()
   await overlay.locator('.today-section-head h2', { hasText: 'To do (2)' }).waitFor()
 
+  // ---------- Reminders ----------
+  const rem = overlay.locator('section[aria-label="Reminders"]')
+  await rem.getByText('No reminders. Add things you do regularly.').waitFor()
+  // Streak: seed a reminder ticked the last 3 days
+  await page.evaluate(() => new Promise((res) => {
+    const r = indexedDB.open('my-productivity')
+    r.onsuccess = () => {
+      const tx = r.result.transaction('reminders', 'readwrite')
+      tx.objectStore('reminders').put({ id: 'seed', text: 'Read 10 pages', weekdays: [0, 1, 2, 3, 4, 5, 6], doneDates: ['2026-11-27', '2026-11-28', '2026-11-29'], createdAt: Date.now() + 10 })
+      tx.oncomplete = () => { r.result.close(); res() }
+    }
+  }))
+  await page.reload()
+  await overlay.waitFor()
+  const addReminder = async (text, offDays = []) => {
+    await rem.getByRole('button', { name: '+ Add' }).click()
+    await rem.getByLabel('New reminder').fill(text)
+    for (const d of offDays) await rem.locator('.rem-form').getByRole('button', { name: d }).click()
+    await rem.getByRole('button', { name: 'Add reminder' }).click()
+    await rem.locator('.rem-form').waitFor({ state: 'detached' })
+  }
+  await addReminder('Work out', ['Tuesday', 'Thursday', 'Saturday', 'Sunday'])
+  await addReminder('Drink water')
+  await addReminder('Long run', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Sunday'])
+  await rem.getByText('Mon, Wed, Fri').waitFor()
+  await rem.getByText('Not today (1)').waitFor()
+  assert.deepEqual(await rem.locator('.rem-list').first().locator('.rem-title').allTextContents(), ['Read 10 pages', 'Work out', 'Drink water'])
+  await rem.getByRole('button', { name: 'Not today (1)' }).click()
+  await rem.locator('.not-today .rem-title', { hasText: 'Long run' }).waitFor()
+  await rem.locator('.not-today .rem-sub', { hasText: 'Sat' }).waitFor()
+  await rem.getByRole('checkbox', { name: 'Mark Work out done today' }).click()
+  await rem.locator('h2', { hasText: 'Reminders (2 left)' }).waitFor()
+  await rem.locator('li', { hasText: 'Read 10 pages' }).getByText('3 days in a row').waitFor()
+  await rem.getByRole('checkbox', { name: 'Mark Read 10 pages done today' }).click()
+  await rem.locator('li', { hasText: 'Read 10 pages' }).getByText('4 days in a row').waitFor()
+  // Edit + delete
+  await rem.locator('.rem-text', { hasText: 'Drink water' }).click()
+  await rem.locator('.rem-edit .rem-input').fill('Drink 2L water')
+  await page.keyboard.press('Enter')
+  await rem.locator('.rem-title', { hasText: 'Drink 2L water' }).waitFor()
+  await rem.locator('.rem-text', { hasText: 'Long run' }).click()
+  await rem.getByRole('button', { name: 'Delete reminder' }).click()
+  await rem.getByText('Not today').waitFor({ state: 'detached' })
+
   // Reload = fresh launch: pop-up again, with today's events (repeating included) and saved to-dos
   await page.reload()
   await overlay.waitFor()
@@ -76,7 +120,10 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   assert.deepEqual(await overlay.locator('.today-event-title').allTextContents(), ['Mum’s birthday', 'Swim', 'Staff meeting'])
   assert.equal(await overlay.locator('.today-event-title', { hasText: 'Dentist' }).count(), 0, 'tomorrow not shown')
   assert.deepEqual(await todoTexts(['Buy milk', 'Book flights', 'Call dentist']), ['Buy milk', 'Book flights', 'Call dentist'])
+  await overlay.locator('h2', { hasText: 'Reminders (1 left)' }).waitFor()
   await snap(page, 'today-01-popup-dark')
+  await overlay.locator('.today-overlay-scroll').evaluate((el) => (el.scrollTop = el.scrollHeight))
+  await snap(page, 'today-01b-popup-reminders')
 
   // Edit a to-do's text
   await overlay.locator('.today-todo-text').first().fill('Buy milk and bread')
@@ -133,6 +180,16 @@ const ev = (id, title, date, startTime, endTime, color, extra = {}) => ({
   await page.reload()
   await overlay.waitFor()
   await snap(page, 'today-03-popup-light')
+
+  // Next day (Tuesday): ticks reset, Mon/Wed/Fri reminder moves to "Not today"
+  await page.clock.fastForward('24:00:00')
+  await page.reload()
+  await overlay.waitFor()
+  const rem2 = overlay.locator('section[aria-label="Reminders"]')
+  await rem2.getByText('Not today (1)').waitFor()
+  assert.equal(await rem2.getByRole('checkbox', { name: 'Mark Drink 2L water done today' }).getAttribute('aria-checked'), 'false')
+  assert.equal(await rem2.getByRole('checkbox', { name: 'Mark Read 10 pages done today' }).getAttribute('aria-checked'), 'false')
+  await rem2.locator('li', { hasText: 'Read 10 pages' }).getByText('4 days in a row').waitFor()
   assert.deepEqual(errors, [])
   await ctx.close()
 

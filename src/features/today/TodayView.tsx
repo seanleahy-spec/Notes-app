@@ -6,6 +6,7 @@ import { XCircleFillIcon } from '../../components/Icons'
 import { eventColorStyle } from '../calendar/colors'
 import { todayKey } from '../calendar/dates'
 import { timeRangeLabel, useEventsBetween } from '../calendar/eventsRepo'
+import { RemindersSection } from './RemindersSection'
 import { addTodo, clearDoneTodos, removeTodo, updateTodo, useTodos } from './todosRepo'
 import './today.css'
 
@@ -22,8 +23,10 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
   const done = todos?.filter((t) => t.done) ?? []
 
   const add = async () => {
-    await addTodo(draft)
+    // Clear the box first so anything typed while saving isn't wiped.
+    const text = draft
     setDraft('')
+    await addTodo(text)
   }
   const openCalendar = () => {
     onLeave?.()
@@ -96,7 +99,7 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
         </div>
         <div className="today-add">
           <input
-            placeholder="Add a to-do…"
+            placeholder="Message someone back, buy something…"
             aria-label="Add a to-do"
             value={draft}
             enterKeyHint="done"
@@ -113,6 +116,8 @@ export function TodayView({ onLeave }: { onLeave?: () => void }) {
           {done.map(todoRow)}
         </ul>
       </section>
+
+      <RemindersSection todayKey={key} />
     </div>
   )
 }

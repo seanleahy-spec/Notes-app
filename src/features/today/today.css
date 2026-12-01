@@ -242,3 +242,141 @@
     max-width: 640px;
   }
 }
+
+/* ---------- Reminders ---------- */
+.today-link.destructive {
+  color: var(--red);
+  padding-left: 0;
+  align-self: flex-start;
+}
+
+.today-link.strong {
+  color: var(--text);
+}
+
+.today-link:disabled {
+  opacity: 0.35;
+}
+
+.rem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rem-list > li {
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.rem-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+}
+
+.rem-dash {
+  width: 18px;
+  height: 1px;
+  background: var(--text-3);
+  flex-shrink: 0;
+}
+
+.rem-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 0;
+  text-align: left;
+}
+
+.rem-title {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.rem-sub {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.rem-streak {
+  color: var(--text);
+}
+
+.rem-list li.done .rem-title {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.5px;
+}
+
+.rem-list li.not-today .rem-title {
+  color: var(--text-2);
+}
+
+.rem-edit,
+.rem-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 16px 32px;
+}
+
+.rem-form {
+  padding: 12px 0 16px;
+  border-bottom: 0.5px solid var(--separator);
+}
+
+.rem-input {
+  border: none;
+  border-bottom: 0.5px solid var(--separator);
+  background: none;
+  outline: none;
+  font-size: 16px;
+  padding: 10px 0;
+  color: var(--text);
+}
+
+.rem-input::placeholder {
+  color: var(--text-3);
+}
+
+.rem-days {
+  display: flex;
+  gap: 6px;
+}
+
+.rem-day {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--separator);
+}
+
+.rem-day.on {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: none;
+}
+
+.rem-form-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rem-others {
+  margin-top: 10px;
+  padding: 8px 0;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
